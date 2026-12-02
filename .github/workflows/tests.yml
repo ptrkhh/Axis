@@ -3,6 +3,9 @@ name: Unit Tests
 
 on:
   pull_request:
+    # `labeled`: dependabot labels a PR after opening it, and the jobs below
+    # select on those labels.
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -30,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         name: Install pnpm
         with:
           run_install: false

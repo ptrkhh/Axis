@@ -3,6 +3,9 @@ name: Checks
 
 on:
   pull_request:
+    # `labeled`: dependabot labels a PR after opening it, and the jobs below
+    # select on those labels.
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,6 +21,30 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Runs for every PR, whichever half a dependency bump touches: a crate bump
+  # and an npm bump each pass their own jobs while leaving the pair mismatched.
+  check-tauri-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6.1.1
+        name: Install pnpm
+        with:
+          run_install: false
+
+      - name: Cache Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Tauri crates and npm packages are on the same minor
+        run: node scripts/check-tauri-versions.mjs
+
   check-pnpm:
     strategy:
       matrix:
@@ -30,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         name: Install pnpm
         with:
           run_install: false
