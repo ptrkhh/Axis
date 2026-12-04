@@ -115,9 +115,9 @@ Steps 1–3 must finish within 10 s. A new connection counts as a foreground cli
 **Interfaces (produces):**
 - `FileWatcher` keeps `repo_path` and `ctx: Option<WatchContext>` (`None` for `dummy()`). It gains `pub fn start(&self) -> notify::Result<()>`, which is idempotent; `new` calls it, so desktop behaves as before. `stop()` already exists.
 - `GitService::set_watching(&self, watching: bool) -> Result<()>` and `GitServiceHandle::set_watching`.
-- `RepositoryCache` gains a `watching: AtomicBool` (initially true) and `pub fn set_watching(&self, watching: bool)`:
-  - it stores the flag, then starts or stops every cached watcher, logging per-repo errors;
-  - `get_or_open` inserts first, then stops the new watcher if the flag is false. This ordering closes the race with a concurrent pause.
+- `RepositoryCache` gains a `watching: Mutex<bool>` (initially true) and `pub fn set_watching(&self, watching: bool)`:
+  - it holds the lock while it stores the flag and starts or stops every cached watcher, logging per-repo errors;
+  - `get_or_open` inserts first, then reads the flag under the same lock and stops the new watcher if it is false. A concurrent pause or resume therefore either sees the new repo or finishes before the flag is read. (An `AtomicBool` would let a resume slip in between reading `false` and stopping the watcher.)
 - `BackgroundFetchService` remembers when its last round started (`last_round`):
   - `start` schedules the first round at `max(last_round + interval, now)` via `tokio::time::interval_at`. With no previous round this is `now`, so desktop startup is unchanged.
   - `restart` (the interval setting changed) clears `last_round`, so it still fetches at once, as before.
