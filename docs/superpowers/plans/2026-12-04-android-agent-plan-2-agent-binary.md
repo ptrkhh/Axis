@@ -32,7 +32,7 @@
 | 3 | app → agent | binary, 32 bytes: `HMAC(token, "axis-app" ‖ nonce_app ‖ nonce_agent)`; a wrong proof closes with code 1008 |
 | 4 | app → agent | text: `{"type":"call","id":7,"command":"get_branches","args":{…}}`, or `{"type":"lifecycle","foreground":false}` |
 | 5 | agent → app | text: `{"type":"reply","id":7,"result":{"Ok":…}}` or `{"type":"reply","id":7,"result":{"Err":{"type":"NoRepositoryOpen"}}}` |
-| 6 | agent → app | text: `{"type":"event","name":"head-changed-event","payload":{}}` and `{"type":"openUrl","url":"https://…"}` |
+| 6 | agent → app | text: `{"type":"event","name":"ref-changed-event","payload":{"refName":"refs/heads/main"}}` and `{"type":"openUrl","url":"https://…"}` |
 | 7 | agent → app | binary: a successful `get_file_blob` reply, 8-byte big-endian call id followed by the file bytes; its errors use step 5 |
 
 Steps 1–3 must finish within 10 s. A new connection counts as a foreground client until it sends `lifecycle`.
