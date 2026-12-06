@@ -44,7 +44,7 @@ import type {
   SshKeyInfo,
   Theme as ThemeType,
 } from '@/types';
-import { AiProvider, ProviderType, SigningFormat, SshKeyFormat, Theme } from '@/types';
+import { AiProvider, ProviderType, SigningFormat, Theme } from '@/types';
 import { GlobalActionsSettings } from './GlobalActionsSettings';
 import { SshKeysSettings } from './SshKeysSettings';
 
@@ -544,13 +544,11 @@ function GitSettings({ settings, updateSetting }: SettingsPanelProps) {
           placeholder={t('settings.git.defaultSshKey.auto')}
         >
           <SelectItem value="auto">{t('settings.git.defaultSshKey.auto')}</SelectItem>
-          {sshKeyInfos
-            .filter((key) => key.format !== SshKeyFormat.OpenSsh)
-            .map((key) => (
-              <SelectItem key={key.path} value={key.path}>
-                {key.comment || key.path.split('/').pop() || key.path}
-              </SelectItem>
-            ))}
+          {sshKeyInfos.map((key) => (
+            <SelectItem key={key.path} value={key.path}>
+              {key.comment || key.path.split('/').pop() || key.path}
+            </SelectItem>
+          ))}
         </Select>
         {!settings.defaultSshKey && (
           <p className="mt-1.5 text-xs text-(--text-muted)">
